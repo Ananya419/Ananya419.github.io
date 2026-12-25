@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ananya Shahi · AI Lab</title>
+  <meta name="claude:search" content="A personal portfolio website for a data analyst and machine learning student, styled as a dark AI lab with a moving neural-network background. Visitors read about experience and projects, drag a brain-scan segmentation slider, play with a room occupancy simulation, compare sample fund metrics on a small dashboard, and ask a resume chatbot. A recruiter mode switches it to a clean light one-page resume." />
+  <meta name="description" content="Ananya Shahi — Data Analyst, Machine Learning and Applied AI. B.Tech CSE (AI & ML), Kalinga University." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307080d'/><circle cx='10' cy='11' r='3' fill='%235eead4'/><circle cx='22' cy='11' r='3' fill='%23a78bfa'/><circle cx='16' cy='22' r='3' fill='%235eead4'/><path d='M10 11L16 22L22 11Z' stroke='%23e6e8ef' stroke-opacity='.5' fill='none'/></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <canvas id="neural-bg" aria-hidden="true"></canvas>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <a href="#top" class="brand"><span class="brand-dot"></span>ananya<span class="muted">.lab</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#experience">Journey</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+      <a href="../">3D desktop</a>
+      <a href="../demos/">Demos</a>
+    </nav>
+    <button id="mode-toggle" class="mode-toggle" aria-pressed="false" title="Switch between the lab view and a clean, one-page recruiter view">
+      <span class="mode-label-lab">Recruiter mode</span>
+      <span class="mode-label-rec">Lab mode</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <p class="eyebrow mono"><span class="pulse"></span> lab status: online · open to opportunities</p>
+      <h1>Ananya Shahi</h1>
+      <p class="hero-role">Data Analyst <span class="sep">/</span> Machine Learning <span class="sep">/</span> Applied AI</p>
+      <p class="hero-sub" id="typed" aria-live="polite"></p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#experiments">Enter the lab</a>
+        <button class="btn btn-ghost" data-open-assistant>Ask my portfolio</button>
+        <a class="btn btn-ghost" href="../assets/Ananya_Shahi_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+        <a class="btn btn-ghost" href="../">Back to the 3D desktop →</a>
+      </div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="stats" aria-label="Highlights">
+      <div class="stat"><span class="stat-num" data-count="9.28" data-decimals="2">0</span><span class="stat-label">CGPA / 10</span></div>
+      <div class="stat"><span class="stat-num">Top <span data-count="400">0</span></span><span class="stat-label">of 23,000+ · PromptWars 2026</span></div>
+      <div class="stat"><span class="stat-num">Top <span data-count="5">0</span></span><span class="stat-label">Finalist · HackGenX 2025</span></div>
+      <div class="stat"><span class="stat-num">Winner</span><span class="stat-label">Intra-Institutional Start-up Competition 2024</span></div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="about" class="section">
+      <div class="section-head">
+        <span class="section-index mono">01</span>
+        <h2>About</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>I'm a <strong>B.Tech Computer Science (AI &amp; ML)</strong> student at Kalinga University, Raipur, with a <strong>9.28/10 CGPA</strong>. I work where data and models meet: cleaning and analysing real datasets, then building deep learning systems that turn them into something useful.</p>
+          <p>At <strong>Bluestock Fintech</strong> I analysed financial and mutual fund data with Python, SQL and Pandas. On my own I've built end-to-end applications across <strong>3D medical image segmentation</strong>, <strong>computer vision</strong> and <strong>NLP</strong>. As a <strong>Google Gemini Student Ambassador</strong>, I helped students adopt generative AI responsibly.</p>
+          <p>Outside the lab, I've been awarded <em>Best Anchor</em> at school and college events. I like explaining technical ideas to a room as much as building them.</p>
+        </div>
+        <aside class="terminal" aria-label="Profile summary">
+          <div class="terminal-bar"><span></span><span></span><span></span><em class="mono">profile.json</em></div>
+<pre class="mono"><code>{
+  <span class="k">"name"</span>: <span class="s">"Ananya Shahi"</span>,
+  <span class="k">"focus"</span>: [<span class="s">"Data Analytics"</span>, <span class="s">"ML"</span>, <span class="s">"GenAI"</span>],
+  <span class="k">"degree"</span>: <span class="s">"B.Tech CSE (AI &amp; ML)"</span>,
+  <span class="k">"graduating"</span>: <span class="n">2027</span>,
+  <span class="k">"cgpa"</span>: <span class="n">9.28</span>,
+  <span class="k">"based_in"</span>: <span class="s">"Raipur, India"</span>,
+  <span class="k">"currently"</span>: <span class="s">"open to roles"</span>
+}</code></pre>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section id="experience" class="section">
+      <div class="section-head">
+        <span class="section-index mono">02</span>
+        <h2>Journey</h2>
+      </div>
+      <ol class="timeline">
+        <li class="tl-item">
+          <div class="tl-meta mono">May 2026 – Jul 2026</div>
+          <div class="tl-body">
+            <h3>Data Analyst Intern <span class="at">@ Bluestock Fintech</span></h3>
+            <ul>
+              <li>Analysed financial and mutual fund datasets using Python, SQL and Pandas: data cleaning, exploratory data analysis and fund performance analysis to surface actionable investment insights.</li>
+              <li>Built components of a <strong>Financial Ratio Engine</strong> and a <strong>Screener &amp; Peer Comparison</strong> module to compute and benchmark key financial ratios across funds and companies.</li>
+              <li>Contributed to dashboard and valuation workflows, turning analysis into Matplotlib and Seaborn visualisations and stakeholder-ready reports.</li>
+            </ul>
+            <div class="tags"><span>Python</span><span>SQL</span><span>Pandas</span><span>EDA</span><span>Seaborn</span></div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-meta mono">2026 – 4 Nov 2026 <span class="badge">Completed</span></div>
+          <div class="tl-body">
+            <h3>Google Gemini Student Ambassador <span class="at">@ Google · Kalinga University</span></h3>
+            <ul>
+              <li>Promoted AI literacy and responsible generative AI adoption among students, demonstrating practical Gemini use cases for productivity, learning and development.</li>
+              <li>Supported student-focused AI initiatives and campus events, mentoring peers in exploring Gemini and AI-powered workflows.</li>
+            </ul>
+            <div class="tags"><span>Gemini</span><span>Community</span><span>Public speaking</span></div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-meta mono">2023 – 2027</div>
+          <div class="tl-body">
+            <h3>B.Tech, Computer Science (AI &amp; ML) <span class="at">@ Kalinga University, Raipur</span></h3>
+            <p class="muted">CGPA 9.28 / 10</p>
+            <p class="muted small">Class XII, Science — Radhika Senior Secondary School, Gorakhpur (CBSE), 2023 · Class X — Oxford Public School, Gorakhpur (CBSE), 2021</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ EXPERIMENTS ============ -->
+    <section id="experiments" class="section">
+      <div class="section-head">
+        <span class="section-index mono">03</span>
+        <h2>Experiments</h2>
+        <p class="section-note">Selected projects. The interactive panels are illustrations of how each system works, not live model output.</p>
+      </div>
+
+      <div class="exp-grid">
+        <!-- NeuroInsight -->
+        <article class="exp exp-wide">
+          <div class="exp-visual">
+            <div class="seg-demo">
+              <canvas id="seg-canvas" width="420" height="420" aria-label="Illustrative brain MRI slice with a tumour segmentation mask"></canvas>
+              <label class="seg-control mono">
+                <span>raw scan</span>
+                <input type="range" id="seg-slider" min="0" max="100" value="50" aria-label="Reveal segmentation mask" />
+                <span>mask</span>
+              </label>
+              <p class="demo-caption mono">synthetic slice · drag to compare</p>
+            </div>
+          </div>
+          <div class="exp-info">
+            <p class="exp-id mono">EXP-04 · Aug – Nov 2025</p>
+            <h3>NeuroInsight AI</h3>
+            <p class="exp-tag">3D Brain Tumour Segmentation</p>
+            <p>A <strong>3D U-Net</strong> that segments brain tumours and flags regions of interest in volumetric MRI scans. I owned the full pipeline: preprocessing the volumes, training, and evaluating the model.</p>
+            <div class="tags"><span>TensorFlow</span><span>3D U-Net</span><span>Medical imaging</span></div>
+            <a class="exp-link" href="https://github.com/Ananya419/Neuroinsight_AI" target="_blank" rel="noopener">View code ↗</a>
+          </div>
+        </article>
+
+        <!-- SymptomIQ -->
+        <article class="exp">
+          <div class="exp-visual">
+            <div class="pipeline" aria-label="SymptomIQ pipeline">
+              <div class="pl-step"><span class="pl-ico">✎</span>Symptoms</div>
+              <div class="pl-arrow"></div>
+              <div class="pl-step"><span class="pl-ico">◆</span>TF model</div>
+              <div class="pl-arrow"></div>
+              <div class="pl-step"><span class="pl-ico">✦</span>Gemini</div>
+              <div class="pl-arrow"></div>
+              <div class="pl-step"><span class="pl-ico">✓</span>Advice</div>
+            </div>
+          </div>
+          <div class="exp-info">
+            <p class="exp-id mono">EXP-03 · Mar – Jun 2025</p>
+            <h3>SymptomIQ</h3>
+            <p class="exp-tag">AI Health Prediction Assistant</p>
+            <p>A Flask web app that predicts likely conditions from user-reported symptoms with a TensorFlow model, then generates personalised recommendations through the <strong>Google Gemini API</strong>.</p>
+            <div class="tags"><span>TensorFlow</span><span>Flask</span><span>Gemini API</span></div>
+            <a class="exp-link" href="https://github.com/Ananya419/SymptomIQ" target="_blank" rel="noopener">View code ↗</a>
+          </div>
+        </article>
+
+        <!-- DeepFake -->
+        <article class="exp">
+          <div class="exp-visual">
+            <div class="df-demo" aria-label="Illustration of image authenticity classification">
+              <div class="df-frame"><div class="df-face"></div><div class="df-scan"></div></div>
+              <div class="df-out mono">
+                <div class="df-row"><span>REAL</span><div class="df-bar"><i id="df-real"></i></div></div>
+                <div class="df-row"><span>FAKE</span><div class="df-bar"><i id="df-fake"></i></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="exp-info">
+            <p class="exp-id mono">EXP-02 · Jan – Feb 2025</p>
+            <h3>DeepFake Detector</h3>
+            <p class="exp-tag">Image Authenticity Classifier</p>
+            <p>A TensorFlow image classifier served through a Flask interface. It labels uploaded images as <strong>FAKE</strong> or <strong>REAL</strong> to help flag manipulated media.</p>
+            <div class="tags"><span>TensorFlow</span><span>CNN</span><span>Flask</span></div>
+            <a class="exp-link" href="https://github.com/Ananya419/DeepFakeDetection" target="_blank" rel="noopener">View code ↗</a>
+          </div>
+        </article>
+
+        <!-- Power monitoring -->
+        <article class="exp exp-wide">
+          <div class="exp-visual">
+            <div class="room-demo">
+              <canvas id="room-canvas" width="420" height="260" aria-label="Simulation of occupancy-based appliance control"></canvas>
+              <div class="room-status mono">
+                <span>people: <b id="room-count">0</b></span>
+                <span>lights: <b id="room-light">OFF</b></span>
+                <span>energy saved: <b id="room-saved">0%</b></span>
+              </div>
+              <p class="demo-caption mono">simulation · click the room to add / remove a person</p>
+            </div>
+          </div>
+          <div class="exp-info">
+            <p class="exp-id mono">EXP-01 · Sep – Nov 2024 · <span class="win">🏆 Competition winner</span></p>
+            <h3>Automated Power Monitoring</h3>
+            <p class="exp-tag">Real-time occupancy detection</p>
+            <p>A real-time computer vision system that uses <strong>YOLO</strong> and OpenCV to detect people in a room and switch appliances automatically, cutting wasted energy. It won the Intra-Institutional Start-up Competition.</p>
+            <div class="tags"><span>OpenCV</span><span>YOLO</span><span>Object detection</span></div>
+            <a class="exp-link" href="https://github.com/Ananya419/Automated-Power-Monitoring-System" target="_blank" rel="noopener">View code ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="dashboard" class="section">
+      <div class="section-head">
+        <span class="section-index mono">04</span>
+        <h2>Peer comparison dashboard</h2>
+        <p class="section-note">A small version of the screener and peer-comparison work from my internship. <strong>Sample data for demonstration only</strong>, not real fund figures.</p>
+      </div>
+      <div class="dash">
+        <div class="dash-controls" role="tablist" aria-label="Metric">
+          <button class="chip active" data-metric="cagr" role="tab" aria-selected="true">3Y CAGR</button>
+          <button class="chip" data-metric="sharpe" role="tab" aria-selected="false">Sharpe ratio</button>
+          <button class="chip" data-metric="expense" role="tab" aria-selected="false">Expense ratio</button>
+          <button class="chip" data-metric="stdev" role="tab" aria-selected="false">Volatility (σ)</button>
+        </div>
+        <div class="dash-body">
+          <div class="dash-chart" id="dash-chart"></div>
+          <aside class="dash-insight">
+            <p class="mono small muted">insight</p>
+            <p id="dash-insight-text"></p>
+            <p class="mono small muted" id="dash-rule"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section id="skills" class="section">
+      <div class="section-head">
+        <span class="section-index mono">05</span>
+        <h2>Toolkit</h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card"><h3>Programming &amp; Databases</h3><div class="tags"><span>Python</span><span>SQL</span><span>Java</span><span>C</span><span>MySQL</span><span>Jupyter</span><span>Git / GitHub</span><span>VS Code</span></div></div>
+        <div class="skill-card"><h3>Data Analytics</h3><div class="tags"><span>Pandas</span><span>NumPy</span><span>Matplotlib</span><span>Seaborn</span><span>EDA</span><span>Data cleaning</span><span>Financial ratio analysis</span><span>Dashboards</span></div></div>
+        <div class="skill-card"><h3>Machine &amp; Deep Learning</h3><div class="tags"><span>Scikit-Learn</span><span>TensorFlow</span><span>Keras</span><span>CNNs</span><span>3D U-Net</span><span>Supervised / unsupervised</span><span>Model evaluation</span></div></div>
+        <div class="skill-card"><h3>Computer Vision &amp; NLP</h3><div class="tags"><span>OpenCV</span><span>YOLO</span><span>Object detection</span><span>Image processing</span><span>NLTK</span><span>TF-IDF</span><span>Sentiment analysis</span></div></div>
+        <div class="skill-card"><h3>Generative AI &amp; Web</h3><div class="tags"><span>Gemini API</span><span>Prompt engineering</span><span>AI agents</span><span>Flask</span><span>REST APIs</span></div></div>
+        <div class="skill-card"><h3>Certifications</h3><ul class="plain small"><li>5-Day AI Agents Intensive — Google &amp; Kaggle, 2026</li><li>Programming in Python and SQL — HackerRank, 2024</li><li>Artificial Intelligence &amp; Machine Learning — Teach Nook, 2024</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="section contact">
+      <div class="section-head">
+        <span class="section-index mono">06</span>
+        <h2>Let's build something</h2>
+      </div>
+      <p class="contact-lead">I'm looking for data analyst, ML and applied AI roles and internships. The fastest way to reach me is email.</p>
+      <div class="contact-links">
+        <a class="btn btn-primary" href="mailto:shahiananya381@gmail.com">shahiananya381@gmail.com</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/ananya-shahi-1a1390305/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/Ananya419" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer mono small">
+    <span>© <span id="year"></span> Ananya Shahi</span>
+    <span class="muted">built by hand · no trackers</span>
+  </footer>
+
+  <!-- ============ ASSISTANT ============ -->
+  <button class="assistant-fab" data-open-assistant aria-label="Ask my portfolio">
+    <span class="fab-dot"></span> Ask my portfolio
+  </button>
+  <div class="assistant" id="assistant" role="dialog" aria-label="Ask my portfolio" aria-hidden="true">
+    <div class="assistant-head">
+      <div>
+        <p class="assistant-title">Ask my portfolio</p>
+        <p class="mono small muted">answers come from my resume · runs in your browser</p>
+      </div>
+      <button class="assistant-close" id="assistant-close" aria-label="Close">×</button>
+    </div>
+    <div class="assistant-log" id="assistant-log" aria-live="polite"></div>
+    <div class="assistant-suggest" id="assistant-suggest"></div>
+    <form class="assistant-form" id="assistant-form" autocomplete="off">
+      <input type="text" id="assistant-input" placeholder="e.g. What did she do at Bluestock?" aria-label="Your question" />
+      <button type="submit" aria-label="Send">→</button>
+    </form>
+  </div>
+
+  <script src="../js/assistant.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

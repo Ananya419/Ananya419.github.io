@@ -71,10 +71,10 @@
     about: { title: "About me.txt", icon: "doc", w: 640, h: 560, render: aboutApp },
     projects: { title: "Projects", icon: "folder", w: 780, h: 500, render: projectsApp },
     journey: { title: "Experience.docx", icon: "doc", w: 640, h: 580, render: journeyApp },
-    resume: { title: "Resume.pdf", icon: "pdf", w: 720, h: 640, render: () => ({ html: `<iframe src="../assets/Ananya_Shahi_Resume.pdf" title="Resume"></iframe>` }) },
+    resume: { title: "Resume.pdf", icon: "pdf", w: 720, h: 640, render: () => ({ html: `<iframe src="assets/Ananya_Shahi_Resume.pdf" title="Resume"></iframe>` }) },
     awards: { title: "Achievements.txt", icon: "award", w: 600, h: 480, render: awardsApp },
-    sql: { title: "Query my resume (SQL)", icon: "db", w: 920, h: 620, render: () => ({ html: `<iframe src="../demos/query-resume.html" title="SQL demo"></iframe>` }) },
-    neural: { title: "Neural network demo", icon: "chart", w: 980, h: 640, render: () => ({ html: `<iframe src="../demos/neural-playground.html" title="Neural network demo"></iframe>` }) },
+    sql: { title: "Query my resume (SQL)", icon: "db", w: 920, h: 620, render: () => ({ html: `<iframe src="demos/query-resume.html" title="SQL demo"></iframe>` }) },
+    neural: { title: "Neural network demo", icon: "chart", w: 980, h: 640, render: () => ({ html: `<iframe src="demos/neural-playground.html" title="Neural network demo"></iframe>` }) },
     terminal: { title: "Terminal", icon: "term", w: 660, h: 420, render: terminalApp },
     contact: { title: "New message", icon: "mail", w: 560, h: 440, render: contactApp },
   };
