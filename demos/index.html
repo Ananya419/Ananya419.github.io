@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unique feature demos · Ananya's portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo.css" />
+  <style>
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+    .card {
+      display: flex; flex-direction: column; gap: 0.6rem; padding: 1.5rem;
+      text-decoration: none; color: inherit;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .card:hover { border-color: var(--cyan); transform: translateY(-3px); }
+    .card .num { font: 0.78rem var(--mono); color: var(--cyan); }
+    .card h2 { font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.15; }
+    .card p { color: var(--soft); font-size: 0.95rem; }
+    .card .why { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.75rem; margin-top: auto; }
+    .card .go { font: 0.85rem var(--mono); color: var(--cyan); }
+    .pick { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border-left: 2px solid var(--cyan); color: var(--soft); max-width: 75ch; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← portfolio</a>
+  </header>
+  <main class="wrap">
+    <p class="kicker">feature lab</p>
+    <h1>Three ideas nobody else's portfolio has.</h1>
+    <p class="lead">Terminal sites, fake desktops and 3D worlds are everywhere now. These demos do something different: each one lets a visitor use my actual skills (SQL, machine learning, data storytelling) instead of reading about them.</p>
+
+    <div class="cards">
+      <a class="card panel" href="query-resume.html">
+        <span class="num">01 · SQL</span>
+        <h2>Query my resume</h2>
+        <p>The resume is a small database. Recruiters type real SQL, or click starter queries, and get result tables back.</p>
+        <span class="why">Proves the SQL on your resume in five seconds. It's perfect for data analyst roles.</span>
+        <span class="go">open demo →</span>
+      </a>
+      <a class="card panel" href="neural-playground.html">
+        <span class="num">02 · ML</span>
+        <h2>Teach my neural network</h2>
+        <p>Visitors drop points, and a network written from scratch (backprop and Adam, no libraries) learns the boundary live.</p>
+        <span class="why">Shows you understand ML from first principles, not just how to call model.fit().</span>
+        <span class="go">open demo →</span>
+      </a>
+      <a class="card panel" href="data-story.html">
+        <span class="num">03 · story</span>
+        <h2>Me, as a dataset</h2>
+        <p>A scrolling story where 900 particles go through a data pipeline: raw → cleaned → explored → modelled → your name.</p>
+        <span class="why">The most memorable of the three. It tells your journey the way a data person would.</span>
+        <span class="go">open demo →</span>
+      </a>
+    </div>
+
+    <p class="pick"><strong>Suggested combo:</strong> use <em>Me, as a dataset</em> as the opening story, and put <em>Query my resume</em> and <em>Teach my neural network</em> in the Experiments section. All three fit the existing dark lab design.</p>
+  </main>
+</body>
+</html>

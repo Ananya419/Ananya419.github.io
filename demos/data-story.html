@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Me, as a dataset · Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo.css" />
+  <style>
+    .intro { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; }
+    .scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 3rem; max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem); }
+    .steps { padding: 10vh 0 40vh; }
+    .step { min-height: 85vh; display: flex; flex-direction: column; justify-content: center; opacity: 0.25; transition: opacity 0.5s; }
+    .step.active { opacity: 1; }
+    .step .tag { font: 0.78rem var(--mono); color: var(--cyan); }
+    .step h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0.4rem 0 0.8rem; }
+    .step p { color: var(--soft); max-width: 46ch; }
+    .step code { font-family: var(--mono); font-size: 0.85em; color: var(--amber); }
+    .sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+    .viz { width: 100%; position: relative; }
+    #story { width: 100%; aspect-ratio: 1.15; display: block; }
+    .progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--cyan); width: 0; z-index: 10; }
+    .outro { text-align: center; padding: 6rem 1rem 8rem; }
+    .outro .row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+    @media (max-width: 860px) {
+      .scrolly { grid-template-columns: 1fr; }
+      .sticky { height: 55vh; top: 0; z-index: 1; background: var(--bg); order: -1; }
+      .steps { padding-top: 0; position: relative; z-index: 2; }
+      .step { min-height: 70vh; justify-content: flex-start; padding-top: 2rem; }
+      .step > * { background: rgba(7, 8, 13, 0.85); }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="topbar">
+    <a href="index.html">← all demos</a><span class="spacer"></span><a href="../index.html">portfolio</a>
+  </header>
+
+  <section class="wrap intro">
+    <p class="kicker">demo 3 · scrollytelling</p>
+    <h1>Me, as a dataset.</h1>
+    <p class="lead">Every data project starts messy. Mine did too. Scroll down and watch 900 data points go through the same pipeline I use at work: raw, cleaned, explored, modelled, delivered.</p>
+    <p class="muted mono" style="margin-top:2rem;font-size:.85rem">↓ scroll</p>
+  </section>
+
+  <div class="scrolly">
+    <div class="steps" id="steps">
+      <article class="step" data-step="raw">
+        <span class="tag">step 01 · raw data · 2023</span>
+        <h2>It started as noise.</h2>
+        <p>First year of B.Tech in Computer Science (AI &amp; ML) at Kalinga University. Lots of curiosity, no structure yet: Python, C, Java and a feeling that data could explain things.</p>
+      </article>
+      <article class="step" data-step="clean">
+        <span class="tag">step 02 · cleaning · <code>df.dropna()</code></span>
+        <h2>Then I learned to clean it.</h2>
+        <p>Preprocessing became a habit: handling missing values, fixing types, removing noise. It's the unglamorous 80% of the job, and the part I'm most careful with. CGPA along the way: 9.28 / 10.</p>
+      </article>
+      <article class="step" data-step="eda">
+        <span class="tag">step 03 · exploration · <code>groupby('year')</code></span>
+        <h2>Patterns appeared.</h2>
+        <p>Grouped by year, the story has a clear trend. A competition-winning CV project and my first certifications in 2024, three deep learning projects and a HackGenX Top 5 in 2025, and in 2026 a fintech internship, a Google ambassador role and a top-400 finish out of 23,000+ at PromptWars.</p>
+      </article>
+      <article class="step" data-step="model">
+        <span class="tag">step 04 · modelling · <code>model.fit()</code></span>
+        <h2>Then I taught machines.</h2>
+        <p>3D U-Nets for brain tumour segmentation, CNNs that catch deepfakes, YOLO that switches off empty rooms, and TensorFlow models paired with the Gemini API to give health guidance.</p>
+      </article>
+      <article class="step" data-step="name">
+        <span class="tag">step 05 · deployment · <code>model.predict(you)</code></span>
+        <h2>Output: ready for your team.</h2>
+        <p>Data Analyst · Machine Learning · Applied AI. I'm looking for roles where clean data and good models ship real decisions.</p>
+      </article>
+    </div>
+    <div class="sticky"><div class="viz"><canvas id="story" aria-label="Animated particles that change shape with each step"></canvas></div></div>
+  </div>
+
+  <section class="outro">
+    <h2 style="font-size:2rem;letter-spacing:-.02em">That's the pipeline.</h2>
+    <div class="row">
+      <a class="btn primary" href="mailto:shahiananya381@gmail.com">shahiananya381@gmail.com</a>
+      <a class="btn" href="../index.html">Back to portfolio</a>
+    </div>
+  </section>
+
+  <script>
+  {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cv = document.getElementById("story"), ctx = cv.getContext("2d");
+    const N = 900;
+    let W = 0, H = 0, dpr = 1, step = "raw", stepT = 0;
+
+    const parts = Array.from({ length: N }, () => ({
+      x: Math.random(), y: Math.random(), tx: 0, ty: 0,
+      hue: Math.random() < 0.7 ? 0 : 1, r: 1.2 + Math.random() * 1.4, seed: Math.random() * 1000,
+    }));
+
+    /* ---------- target layouts (in 0..1 space) ---------- */
+    const YEARS = [
+      { label: "2024", n: 3, items: "Power Monitoring (winner) · 2 certifications" },
+      { label: "2025", n: 4, items: "3 DL projects · HackGenX Top 5" },
+      { label: "2026", n: 4, items: "Internship · Ambassador · PromptWars · AI Agents cert" },
+    ];
+    const LAYERS = [3, 5, 5, 2];
+
+    function nameTargets() {
+      const off = document.createElement("canvas");
+      off.width = 400; off.height = 160;
+      const o = off.getContext("2d");
+      o.fillStyle = "#fff";
+      o.font = "700 92px Space Grotesk, sans-serif";
+      o.textAlign = "center"; o.textBaseline = "middle";
+      o.fillText("ANANYA", 200, 82);
+      const d = o.getImageData(0, 0, 400, 160).data, pts = [];
+      for (let y = 0; y < 160; y += 2) for (let x = 0; x < 400; x += 2) if (d[(y * 400 + x) * 4 + 3] > 128) pts.push([x / 400, y / 160]);
+      return pts;
+    }
+    let NAME = [];
+
+    const layouts = {
+      raw: (p, i) => [Math.random() * 0.9 + 0.05, Math.random() * 0.9 + 0.05],
+      clean: (p, i) => {
+        const cols = 36, rows = Math.ceil(N / cols);
+        return [0.08 + ((i % cols) / (cols - 1)) * 0.84, 0.14 + (Math.floor(i / cols) / (rows - 1)) * 0.72];
+      },
+      eda: (p, i) => {
+        const total = YEARS.reduce((s, y) => s + y.n, 0);
+        let acc = 0, k = 0;
+        const f = i / N;
+        for (; k < YEARS.length; k++) { acc += YEARS[k].n / total; if (f < acc) break; }
+        k = Math.min(k, YEARS.length - 1);
+        const start = YEARS.slice(0, k).reduce((s, y) => s + y.n / total, 0);
+        const local = (f - start) / (YEARS[k].n / total); // 0..1 inside this bar
+        const barW = 0.18, cx = 0.2 + k * 0.3, maxH = 0.62, h = (YEARS[k].n / 4) * maxH;
+        const cols = 12, idx = Math.floor(local * (YEARS[k].n * N / total));
+        const rowsN = Math.ceil((YEARS[k].n * N / total) / cols);
+        return [cx - barW / 2 + ((idx % cols) / (cols - 1)) * barW, 0.8 - (Math.floor(idx / cols) / Math.max(1, rowsN - 1)) * h];
+      },
+      model: (p, i) => {
+        const nodes = [];
+        LAYERS.forEach((n, l) => { for (let j = 0; j < n; j++) nodes.push([0.14 + l * 0.24, 0.5 + (j - (n - 1) / 2) * 0.15]); });
+        const nd = nodes[i % nodes.length], a = p.seed, r = 0.035 * Math.sqrt((p.seed % 1) || 0.5);
+        return [nd[0] + Math.cos(a) * r, nd[1] + Math.sin(a) * r];
+      },
+      name: (p, i) => {
+        const t = NAME[Math.floor((i / N) * NAME.length)]; // spread evenly over the whole word
+        return [0.05 + t[0] * 0.9, 0.28 + t[1] * 0.4];
+      },
+    };
+
+    function setStep(s) {
+      if (s === step && stepT) return;
+      step = s; stepT = performance.now();
+      parts.forEach((p, i) => { [p.tx, p.ty] = layouts[s](p, i); });
+      if (reduce) parts.forEach((p) => { p.x = p.tx; p.y = p.ty; });
+    }
+
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function overlay(t) {
+      const a = Math.min(1, (performance.now() - stepT) / 700);
+      ctx.globalAlpha = a;
+      ctx.font = "12px JetBrains Mono, monospace";
+      ctx.fillStyle = "#8b90a3";
+      if (step === "eda") {
+        ctx.strokeStyle = "rgba(255,255,255,0.15)";
+        ctx.beginPath(); ctx.moveTo(W * 0.05, H * 0.83); ctx.lineTo(W * 0.95, H * 0.83); ctx.stroke();
+        YEARS.forEach((y, k) => {
+          const cx = (0.2 + k * 0.3) * W;
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#e6e8ef"; ctx.font = "600 15px Space Grotesk, sans-serif";
+          ctx.fillText(y.label, cx, H * 0.88);
+          ctx.fillStyle = "#8b90a3"; ctx.font = "11px JetBrains Mono, monospace";
+          wrap(y.items, cx, H * 0.92, W * 0.27);
+        });
+        ctx.textAlign = "left";
+        ctx.fillText("milestones per year", W * 0.05, H * 0.08);
+      } else if (step === "model") {
+        const nodes = LAYERS.map((n, l) => Array.from({ length: n }, (_, j) => [(0.14 + l * 0.24) * W, (0.5 + (j - (n - 1) / 2) * 0.15) * H]));
+        ctx.lineWidth = 1;
+        for (let l = 0; l < nodes.length - 1; l++) for (const a of nodes[l]) for (const b of nodes[l + 1]) {
+          const pulse = 0.08 + 0.12 * (0.5 + 0.5 * Math.sin(t / 400 + a[1] / 40 + l));
+          ctx.strokeStyle = `rgba(94,234,212,${pulse})`;
+          ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+        }
+        ctx.textAlign = "center";
+        ["input", "hidden", "hidden", "output"].forEach((s, l) => ctx.fillText(s, (0.14 + l * 0.24) * W, H * 0.9));
+        ctx.textAlign = "left";
+      } else if (step === "clean") {
+        ctx.fillText("rows: 900 · nulls: 0 · dtype: clean", W * 0.08, H * 0.08);
+      } else if (step === "raw") {
+        ctx.fillText("rows: 900 · nulls: ??? · dtype: chaos", W * 0.05, H * 0.08);
+      } else if (step === "name") {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#5eead4";
+        ctx.fillText("prediction: strong fit for data & AI roles", W / 2, H * 0.8);
+        ctx.textAlign = "left";
+      }
+      ctx.globalAlpha = 1;
+    }
+    function wrap(text, x, y, max) {
+      const words = text.split(" "); let line = "", yy = y;
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > max && line) { ctx.fillText(line, x, yy); line = w; yy += 14; }
+        else line = test;
+      }
+      ctx.fillText(line, x, yy);
+    }
+
+    let lastT = 0;
+    function frame(t) {
+      ctx.clearRect(0, 0, W, H);
+      const dt = lastT ? Math.min(t - lastT, 1000) : 16.7;
+      lastT = t;
+      const ease = reduce ? 1 : 1 - Math.pow(1 - 0.075, dt / 16.7); // same speed at any refresh rate
+      for (const p of parts) {
+        p.x += (p.tx - p.x) * ease;
+        p.y += (p.ty - p.y) * ease;
+        let x = p.x * W, y = p.y * H;
+        if (step === "raw" && !reduce) { x += Math.sin(t / 700 + p.seed) * 6; y += Math.cos(t / 900 + p.seed) * 6; }
+        ctx.fillStyle = p.hue ? "rgba(167,139,250,0.9)" : "rgba(94,234,212,0.9)";
+        if (step === "raw" && p.seed % 7 < 1) ctx.fillStyle = "rgba(248,113,113,0.85)"; // "bad" rows
+        ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      overlay(t);
+      requestAnimationFrame(frame);
+    }
+
+    const steps = [...document.querySelectorAll(".step")];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        steps.forEach((s) => s.classList.toggle("active", s === e.target));
+        setStep(e.target.dataset.step);
+      });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    steps.forEach((s) => io.observe(s));
+
+    const bar = document.getElementById("progress");
+    addEventListener("scroll", () => {
+      const h = document.documentElement;
+      bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + "%";
+    }, { passive: true });
+
+    addEventListener("resize", resize);
+    document.fonts.ready.then(() => {
+      NAME = nameTargets();
+      resize();
+      steps[0].classList.add("active");
+      setStep("raw");
+      requestAnimationFrame(frame);
+    });
+  }
+  </script>
+</body>
+</html>

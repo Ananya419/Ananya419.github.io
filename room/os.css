@@ -1,0 +1,144 @@
+/* =========================================================
+   AnanyaOS: a plain, believable desktop OS.
+   Laid out on a fixed 1280 × 800 screen, then scaled to fit
+   the monitor in the 3D room.
+   ========================================================= */
+#os-screen {
+  position: fixed; left: 0; top: 0; width: 1280px; height: 800px;
+  transform-origin: 0 0; overflow: hidden; z-index: 10;
+  font: 13px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #1f2328;
+  opacity: 0; pointer-events: none; transition: opacity 0.45s;
+  background: #1b2233 center / cover no-repeat;
+}
+#os-screen.on { opacity: 1; pointer-events: auto; }
+#os-screen * { box-sizing: border-box; }
+#os-screen button { font: inherit; color: inherit; cursor: default; }
+#os-screen a { color: #0a5fd1; }
+
+/* desktop icons */
+.os-icons { position: absolute; left: 10px; top: 10px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, 92px); gap: 4px; z-index: 1; }
+.os-icon {
+  width: 84px; padding: 6px 2px 4px; border: 1px solid transparent; border-radius: 4px; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: #fff !important; font-size: 12px; text-align: center; line-height: 1.25;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.4);
+}
+.os-icon:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.22); }
+.os-icon.sel { background: rgba(120, 170, 255, 0.3); border-color: rgba(160, 200, 255, 0.5); }
+.os-icon svg { width: 44px; height: 44px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+
+/* taskbar */
+.os-taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 44px; z-index: 900;
+  display: flex; align-items: center; gap: 2px; padding: 0 6px;
+  background: rgba(238, 240, 244, 0.86); backdrop-filter: blur(20px) saturate(1.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+}
+.os-start {
+  height: 36px; padding: 0 12px; border: 0; border-radius: 4px; background: none;
+  display: flex; align-items: center; gap: 8px; font-weight: 600;
+}
+.os-start .lg { width: 22px; height: 22px; border-radius: 5px; background: #2f3a4f; color: #fff; display: grid; place-items: center; font-size: 12px; }
+.os-task {
+  height: 36px; padding: 0 10px; border: 0; border-radius: 4px; background: none; position: relative;
+  display: flex; align-items: center; gap: 7px; max-width: 170px; white-space: nowrap; overflow: hidden;
+}
+.os-task svg { width: 20px; height: 20px; flex: none; }
+.os-start:hover, .os-task:hover { background: rgba(0, 0, 0, 0.06); }
+.os-task.on { background: rgba(0, 0, 0, 0.07); }
+.os-task.on::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 2px; height: 3px; border-radius: 2px; background: #0a5fd1; }
+.os-tray { margin-left: auto; display: flex; align-items: center; gap: 14px; padding: 0 10px; font-size: 12px; text-align: right; line-height: 1.25; }
+.os-tray .ic { opacity: 0.7; font-size: 13px; }
+.os-tray button { border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 4px; background: rgba(255, 255, 255, 0.6); padding: 3px 9px; font-size: 12px; }
+.os-tray button:hover { background: #fff; }
+
+/* windows */
+.os-win {
+  position: absolute; display: flex; flex-direction: column;
+  background: #fff; border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 8px; overflow: hidden;
+  box-shadow: 0 18px 50px -10px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.15);
+  animation: os-pop 0.16s ease-out;
+}
+@keyframes os-pop { from { opacity: 0; transform: scale(0.97); } }
+.os-win.closing { animation: os-out 0.12s ease-in forwards; }
+@keyframes os-out { to { opacity: 0; transform: scale(0.97); } }
+.os-win .bar {
+  height: 34px; flex: none; display: flex; align-items: center; gap: 8px; padding-left: 10px;
+  background: #f3f4f6; border-bottom: 1px solid #e3e5e8; user-select: none;
+}
+.os-win.blur .bar { background: #fafafa; color: #8a8f98; }
+.os-win .bar svg { width: 16px; height: 16px; flex: none; }
+.os-win .bar .t { flex: 1; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-win .bar button { width: 46px; height: 34px; border: 0; background: none; font-size: 14px; color: #333; }
+.os-win .bar button:hover { background: rgba(0, 0, 0, 0.07); }
+.os-win .bar button.x:hover { background: #c42b1c; color: #fff; }
+.os-win .body { flex: 1; overflow: auto; }
+.os-win iframe { width: 100%; height: 100%; border: 0; display: block; background: #07080d; }
+
+/* document app (About, Journey, Achievements) */
+.os-doc-tools { display: flex; gap: 16px; padding: 4px 14px; font-size: 12px; color: #555; border-bottom: 1px solid #eceef1; background: #fbfbfc; }
+.os-doc { max-width: 640px; margin: 0 auto; padding: 26px 36px 40px; font-size: 14px; line-height: 1.65; color: #24292f; }
+.os-doc h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; font-weight: 600; }
+.os-doc h2 { font-size: 15px; margin: 22px 0 4px; font-weight: 600; }
+.os-doc .meta { color: #6b7280; font-size: 12.5px; margin: 0 0 14px; }
+.os-doc p { margin: 0 0 10px; }
+.os-doc ul { margin: 4px 0 10px 20px; padding: 0; }
+.os-doc li { margin-bottom: 4px; }
+.os-doc .when { color: #6b7280; font-size: 12.5px; }
+.os-doc hr { border: 0; border-top: 1px solid #eceef1; margin: 18px 0; }
+
+/* file explorer (Projects) */
+.os-ex { display: grid; grid-template-columns: 190px 1fr; height: 100%; }
+.os-ex-path { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #eceef1; font-size: 12px; color: #555; }
+.os-ex-path span { background: #f3f4f6; border: 1px solid #e3e5e8; border-radius: 4px; padding: 2px 10px; flex: 1; }
+.os-ex nav { border-right: 1px solid #eceef1; padding: 8px 6px; background: #fbfbfc; display: grid; align-content: start; gap: 1px; }
+.os-ex nav button { display: flex; align-items: center; gap: 8px; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 4px; font-size: 12.5px; }
+.os-ex nav button svg { width: 16px; height: 16px; flex: none; }
+.os-ex nav button:hover { background: #eef0f3; }
+.os-ex nav button.sel { background: #dde8fb; }
+.os-ex section { padding: 20px 24px; overflow: auto; }
+.os-ex h1 { font-size: 20px; margin: 0 0 2px; font-weight: 600; }
+.os-ex .sub { color: #6b7280; font-size: 12.5px; margin: 0 0 12px; }
+.os-ex p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.6; color: #24292f; }
+.os-ex table { border-collapse: collapse; font-size: 12.5px; margin: 6px 0 14px; }
+.os-ex td { padding: 3px 18px 3px 0; vertical-align: top; }
+.os-ex td:first-child { color: #6b7280; }
+
+.os-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 4px;
+  border: 1px solid #c9ced6; background: #fff; text-decoration: none; color: #1f2328 !important; font-size: 13px;
+}
+.os-btn:hover { background: #f3f4f6; }
+.os-btn.pri { background: #0a5fd1; border-color: #0a5fd1; color: #fff !important; }
+.os-btn.pri:hover { background: #0952b8; }
+.os-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* mail compose (Contact) */
+.os-mail { display: flex; flex-direction: column; height: 100%; }
+.os-mail .f { display: flex; gap: 10px; padding: 8px 16px; border-bottom: 1px solid #eceef1; font-size: 13px; }
+.os-mail .f label { color: #6b7280; width: 56px; }
+.os-mail .f input { flex: 1; border: 0; outline: none; font: inherit; color: #1f2328; background: none; }
+.os-mail textarea { flex: 1; border: 0; outline: none; resize: none; padding: 14px 16px; font: 13.5px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; }
+.os-mail .acts { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid #eceef1; background: #fbfbfc; }
+.os-mail .acts small { color: #6b7280; margin-left: auto; }
+
+/* terminal */
+.os-term { height: 100%; background: #0c0c0c; font: 13px/1.55 Consolas, "Cascadia Mono", "JetBrains Mono", monospace; color: #cccccc; padding: 10px 12px; overflow: auto; }
+.os-term .ln { white-space: pre-wrap; }
+.os-term .g { color: #16c60c; }
+.os-term .b { color: #3b78ff; }
+.os-term .y { color: #f9f1a5; }
+.os-term form { display: flex; gap: 6px; }
+.os-term input { flex: 1; background: transparent; border: 0; outline: none; color: #f2f2f2; font: inherit; }
+
+/* sign-in */
+.os-login {
+  position: absolute; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(10, 14, 24, 0.35); backdrop-filter: blur(24px); color: #fff; transition: opacity 0.5s;
+}
+.os-login.done { opacity: 0; pointer-events: none; }
+.os-login .av { width: 110px; height: 110px; border-radius: 50%; background: #e7e2d9; color: #3a3530; display: grid; place-items: center; font-size: 40px; font-weight: 600; }
+.os-login .nm { font-size: 26px; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+.os-login .st { font-size: 14px; opacity: 0.85; display: flex; align-items: center; gap: 10px; }
+.os-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #fff; animation: os-spin 0.8s linear infinite; }
+@keyframes os-spin { to { transform: rotate(360deg); } }

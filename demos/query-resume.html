@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Query my resume · Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo.css" />
+  <style>
+    .console { margin-top: 2rem; overflow: hidden; }
+    .console-bar {
+      display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+      padding: 0.7rem 1rem; border-bottom: 1px solid var(--line);
+      font-family: var(--mono); font-size: 0.78rem; color: var(--muted);
+    }
+    .console-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+    .console-bar .spacer { flex: 1; }
+    .editor { display: flex; align-items: flex-start; gap: 0.6rem; padding: 1rem; }
+    .prompt { font-family: var(--mono); color: var(--cyan); padding-top: 0.55rem; font-size: 0.95rem; }
+    #sql {
+      flex: 1; min-height: 64px; resize: vertical;
+      background: transparent; border: 0; color: var(--text);
+      font: 16px/1.6 var(--mono); padding: 0.45rem 0; outline: none;
+    }
+    .editor .btn { align-self: flex-end; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; padding: 0 1rem 1rem; }
+    .chips button {
+      font: 0.78rem var(--mono); padding: 0.35rem 0.75rem; border-radius: 8px;
+      border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--soft);
+    }
+    .chips button:hover { border-color: var(--cyan); color: var(--text); }
+    .result { border-top: 1px solid var(--line); padding: 1rem; min-height: 180px; }
+    .meta { font: 0.78rem var(--mono); color: var(--muted); margin-bottom: 0.75rem; }
+    .meta b { color: var(--cyan); font-weight: 500; }
+    .err { font: 0.9rem var(--mono); color: var(--red); white-space: pre-wrap; }
+    .err .hint { color: var(--muted); display: block; margin-top: 0.4rem; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font: 500 0.75rem var(--mono); color: var(--muted); white-space: nowrap; }
+    td { color: var(--soft); }
+    td.num { font-family: var(--mono); color: var(--amber); }
+    tr:hover td { background: rgba(94, 234, 212, 0.04); }
+    tr.fresh td { animation: rowin 0.35s ease both; }
+    @keyframes rowin { from { opacity: 0; transform: translateY(4px); } }
+    .schema { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .schema .panel { padding: 1rem 1.1rem; }
+    .schema h3 { font: 500 0.9rem var(--mono); color: var(--cyan); margin-bottom: 0.4rem; }
+    .schema p { font: 0.78rem/1.7 var(--mono); color: var(--muted); }
+    .tips { margin-top: 1.5rem; font-size: 0.9rem; color: var(--muted); }
+    .tips code { font-family: var(--mono); color: var(--soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html">← all demos</a><span class="spacer"></span><a href="../index.html">portfolio</a>
+  </header>
+
+  <main class="wrap">
+    <p class="kicker">demo 1 · for recruiters who speak SQL</p>
+    <h1>Don't read my resume. Query it.</h1>
+    <p class="lead">My resume is loaded as a small database. Write SQL, or click a starter query. The engine runs in your browser and supports SELECT, WHERE, LIKE, AND/OR, GROUP BY, COUNT, ORDER BY and LIMIT.</p>
+
+    <section class="console panel" aria-label="SQL console">
+      <div class="console-bar">
+        <span class="dot"></span> ananya_resume.db <span class="spacer"></span>
+        <span>Ctrl + Enter to run · ↑ ↓ history</span>
+      </div>
+      <div class="editor">
+        <span class="prompt">sql&gt;</span>
+        <textarea id="sql" spellcheck="false" aria-label="SQL query">SELECT name, year, stack FROM projects ORDER BY year DESC;</textarea>
+        <button class="btn primary" id="run">Run ▸</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </section>
+
+    <div class="schema" id="schema"></div>
+    <p class="tips">Try <code>SHOW TABLES;</code>, <code>DESCRIBE skills;</code> or <code>SELECT * FROM achievements WHERE year &gt;= 2025;</code></p>
+  </main>
+
+  <script>
+  {
+    /* ---------- the resume as tables ---------- */
+    const DB = {
+      projects: [
+        { name: "NeuroInsight AI", year: 2025, domain: "Medical imaging", stack: "TensorFlow, 3D U-Net", summary: "3D brain tumour segmentation on volumetric MRI", award: "" },
+        { name: "SymptomIQ", year: 2025, domain: "Healthcare / GenAI", stack: "TensorFlow, Flask, Gemini API", summary: "Predicts likely conditions from symptoms + Gemini recommendations", award: "" },
+        { name: "DeepFake Detector", year: 2025, domain: "Computer vision", stack: "TensorFlow, Flask", summary: "Classifies images as REAL or FAKE", award: "" },
+        { name: "Automated Power Monitoring", year: 2024, domain: "Computer vision", stack: "OpenCV, YOLO", summary: "Occupancy detection that switches appliances to save energy", award: "Start-up Competition winner" },
+      ],
+      experience: [
+        { role: "Data Analyst Intern", org: "Bluestock Fintech", start: "May 2026", end: "Jul 2026", status: "completed", focus: "Mutual fund analytics, Financial Ratio Engine, peer comparison" },
+        { role: "Google Gemini Student Ambassador", org: "Google · Kalinga University", start: "2026", end: "4 Nov 2026", status: "completed", focus: "AI literacy, Gemini demos, mentoring students" },
+      ],
+      skills: [
+        ...["Python", "SQL", "Java", "C", "MySQL", "Git"].map((n) => ({ name: n, category: "Programming" })),
+        ...["Pandas", "NumPy", "Matplotlib", "Seaborn", "EDA", "Financial ratio analysis"].map((n) => ({ name: n, category: "Data analytics" })),
+        ...["Scikit-Learn", "TensorFlow", "Keras", "CNNs", "3D U-Net"].map((n) => ({ name: n, category: "ML / DL" })),
+        ...["OpenCV", "YOLO", "NLTK", "TF-IDF", "Sentiment analysis"].map((n) => ({ name: n, category: "CV / NLP" })),
+        ...["Gemini API", "Prompt engineering", "AI agents", "Flask", "REST APIs"].map((n) => ({ name: n, category: "GenAI / Web" })),
+      ],
+      achievements: [
+        { title: "PromptWars Virtual Challenge 1", year: 2026, result: "Top 400 of 23,000+", by: "Google for Developers × Hack2Skill" },
+        { title: "HackGenX Hackathon", year: 2025, result: "Top 5 Finalist", by: "HackGenX" },
+        { title: "Intra-Institutional Start-up Competition", year: 2024, result: "Winner", by: "Kalinga University" },
+        { title: "5-Day AI Agents Intensive", year: 2026, result: "Certified", by: "Google & Kaggle" },
+        { title: "Programming in Python and SQL", year: 2024, result: "Certified", by: "HackerRank" },
+        { title: "Artificial Intelligence & Machine Learning", year: 2024, result: "Certified", by: "Teach Nook" },
+      ],
+      education: [
+        { degree: "B.Tech, CSE (AI & ML)", institution: "Kalinga University, Raipur", year: 2027, score: "CGPA 9.28/10" },
+        { degree: "Class XII, Science", institution: "Radhika Senior Secondary School, Gorakhpur", year: 2023, score: "CBSE" },
+        { degree: "Class X", institution: "Oxford Public School, Gorakhpur", year: 2021, score: "CBSE" },
+      ],
+    };
+
+    const STARTERS = [
+      ["All projects", "SELECT name, year, stack FROM projects ORDER BY year DESC;"],
+      ["TensorFlow work", "SELECT name, summary FROM projects WHERE stack LIKE '%TensorFlow%';"],
+      ["Skills per area", "SELECT category, COUNT(*) FROM skills GROUP BY category ORDER BY COUNT(*) DESC;"],
+      ["Wins only", "SELECT title, year, result FROM achievements WHERE result = 'Winner' OR result LIKE 'Top%';"],
+      ["Experience", "SELECT role, org, start, end, status FROM experience;"],
+      ["Education", "SELECT * FROM education ORDER BY year DESC LIMIT 1;"],
+    ];
+
+    /* ---------- a tiny SQL engine ---------- */
+    class SqlError extends Error { constructor(msg, hint) { super(msg); this.hint = hint; } }
+    const tableNames = Object.keys(DB);
+    const colsOf = (t) => Object.keys(DB[t][0]);
+
+    function parseValue(raw) {
+      raw = raw.trim();
+      const q = raw.match(/^'([^']*)'$|^"([^"]*)"$/);
+      if (q) return q[1] ?? q[2];
+      if (/^-?\d+(\.\d+)?$/.test(raw)) return Number(raw);
+      throw new SqlError(`Can't read the value ${raw}`, "Put text in single quotes, e.g. 'Winner'.");
+    }
+
+    function parseCondition(text, table) {
+      const m = text.trim().match(/^(\w+)\s*(=|!=|<>|>=|<=|>|<|not\s+like|like)\s*(.+)$/i);
+      if (!m) throw new SqlError(`Can't understand the condition: ${text.trim()}`, "Use column operator value, e.g. year >= 2025");
+      const col = m[1].toLowerCase(), op = m[2].toLowerCase().replace(/\s+/, " "), val = parseValue(m[3]);
+      if (!colsOf(table).includes(col)) throw new SqlError(`No column "${col}" in ${table}`, `Columns: ${colsOf(table).join(", ")}`);
+      if (op.includes("like")) {
+        const re = new RegExp("^" + String(val).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i");
+        return (row) => re.test(String(row[col])) !== (op === "not like");
+      }
+      return (row) => {
+        let a = row[col], b = val;
+        if (typeof b === "string") { a = String(a).toLowerCase(); b = b.toLowerCase(); }
+        switch (op) {
+          case "=": return a == b;
+          case "!=": case "<>": return a != b;
+          case ">": return a > b;
+          case "<": return a < b;
+          case ">=": return a >= b;
+          case "<=": return a <= b;
+        }
+      };
+    }
+
+    function parseWhere(text, table) {
+      // OR of ANDs (AND binds tighter, like real SQL)
+      const groups = text.split(/\s+or\s+/i).map((g) => g.split(/\s+and\s+/i).map((c) => parseCondition(c, table)));
+      return (row) => groups.some((g) => g.every((fn) => fn(row)));
+    }
+
+    function run(sql) {
+      const q = sql.trim().replace(/;\s*$/, "").replace(/\s+/g, " ");
+      if (!q) throw new SqlError("Type a query first.");
+      if (/^show tables$/i.test(q)) return { columns: ["table", "rows"], rows: tableNames.map((t) => ({ table: t, rows: DB[t].length })) };
+      const d = q.match(/^(?:describe|desc) (\w+)$/i);
+      if (d) {
+        const t = d[1].toLowerCase();
+        if (!DB[t]) throw new SqlError(`No table "${d[1]}"`, `Tables: ${tableNames.join(", ")}`);
+        return { columns: ["column", "type"], rows: colsOf(t).map((c) => ({ column: c, type: typeof DB[t][0][c] === "number" ? "INTEGER" : "TEXT" })) };
+      }
+      if (/^(insert|update|delete|drop|alter|create)\b/i.test(q)) throw new SqlError("This database is read-only.", "Nice try 😄 Only SELECT works here.");
+      const m = q.match(/^select (.+?) from (\w+)(?: where (.+?))?(?: group by (\w+))?(?: order by (\w+|count\(\*\))(?: (asc|desc))?)?(?: limit (\d+))?$/i);
+      if (!m) throw new SqlError("Syntax not supported.", "Shape: SELECT cols FROM table [WHERE …] [GROUP BY col] [ORDER BY col [DESC]] [LIMIT n]");
+      let [, colText, table, where, groupBy, orderBy, dir, limit] = m;
+      table = table.toLowerCase();
+      if (!DB[table]) throw new SqlError(`No table "${table}"`, `Tables: ${tableNames.join(", ")}`);
+      const all = colsOf(table);
+      let rows = DB[table].slice();
+      if (where) rows = rows.filter(parseWhere(where, table));
+
+      let columns = colText.trim() === "*" ? all : colText.split(",").map((c) => c.trim().toLowerCase().replace(/\s+/g, ""));
+      for (const c of columns) if (c !== "count(*)" && !all.includes(c)) throw new SqlError(`No column "${c}" in ${table}`, `Columns: ${all.join(", ")}`);
+
+      if (groupBy) {
+        groupBy = groupBy.toLowerCase();
+        if (!all.includes(groupBy)) throw new SqlError(`No column "${groupBy}" in ${table}`, `Columns: ${all.join(", ")}`);
+        const map = new Map();
+        rows.forEach((r) => map.set(r[groupBy], (map.get(r[groupBy]) || 0) + 1));
+        rows = [...map].map(([k, n]) => ({ [groupBy]: k, "count(*)": n }));
+        for (const c of columns) if (c !== groupBy && c !== "count(*)") throw new SqlError(`"${c}" must be in GROUP BY or inside COUNT(*)`);
+      } else if (columns.includes("count(*)")) {
+        if (columns.length > 1) throw new SqlError("Mixing COUNT(*) with columns needs GROUP BY.");
+        rows = [{ "count(*)": rows.length }];
+      }
+
+      if (orderBy) {
+        const k = orderBy.toLowerCase().replace(/\s+/g, "");
+        const sign = dir && dir.toLowerCase() === "desc" ? -1 : 1;
+        rows.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * sign);
+      }
+      if (limit) rows = rows.slice(0, Number(limit));
+      return { columns, rows };
+    }
+
+    /* ---------- UI ---------- */
+    const input = document.getElementById("sql");
+    const out = document.getElementById("result");
+    const history = [];
+    let hIdx = 0;
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function execute() {
+      const sql = input.value;
+      if (sql.trim() && history[history.length - 1] !== sql) history.push(sql);
+      hIdx = history.length;
+      const t0 = performance.now();
+      try {
+        const { columns, rows } = run(sql);
+        const ms = (performance.now() - t0).toFixed(2);
+        const head = columns.map((c) => `<th>${esc(c)}</th>`).join("");
+        const body = rows.map((r, i) => `<tr class="fresh" style="animation-delay:${i * 30}ms">${columns.map((c) => `<td class="${typeof r[c] === "number" ? "num" : ""}">${esc(r[c] === "" ? "—" : r[c])}</td>`).join("")}</tr>`).join("");
+        out.innerHTML = `<p class="meta"><b>${rows.length}</b> row${rows.length === 1 ? "" : "s"} · ${ms} ms</p>` +
+          (rows.length ? `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` : `<p class="muted">No rows matched.</p>`);
+      } catch (e) {
+        out.innerHTML = `<p class="err">ERROR: ${esc(e.message)}${e.hint ? `<span class="hint">${esc(e.hint)}</span>` : ""}</p>`;
+      }
+    }
+
+    document.getElementById("run").addEventListener("click", execute);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); execute(); }
+      else if (e.key === "ArrowUp" && input.selectionStart === 0 && history.length) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx]; }
+      else if (e.key === "ArrowDown" && input.selectionEnd === input.value.length && hIdx < history.length) { e.preventDefault(); hIdx++; input.value = history[hIdx] ?? ""; }
+    });
+
+    document.getElementById("chips").innerHTML = STARTERS.map(([label], i) => `<button type="button" data-i="${i}">${esc(label)}</button>`).join("");
+    document.getElementById("chips").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      input.value = STARTERS[b.dataset.i][1];
+      execute();
+    });
+
+    document.getElementById("schema").innerHTML = tableNames.map((t) =>
+      `<div class="panel"><h3>${t} <span class="muted">(${DB[t].length})</span></h3><p>${colsOf(t).join(", ")}</p></div>`).join("");
+
+    execute();
+  }
+  </script>
+</body>
+</html>

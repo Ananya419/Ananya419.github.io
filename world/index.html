@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ananya Shahi · Inside the Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #04050a; --panel: rgba(10, 13, 22, 0.86); --line: rgba(255, 255, 255, 0.1);
+      --text: #e6e8ef; --soft: #c9ccd8; --muted: #8b90a3;
+      --cyan: #5eead4; --violet: #a78bfa; --amber: #fbbf77;
+      --sans: "Space Grotesk", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: var(--cyan); }
+    #scene { position: fixed; inset: 0; display: block; }
+    #labels { position: fixed; inset: 0; pointer-events: none; }
+
+    /* station labels in 3D */
+    .label {
+      pointer-events: auto; cursor: pointer; white-space: nowrap;
+      font: 500 12px var(--mono); color: var(--text);
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(4, 5, 10, 0.7); border: 1px solid rgba(94, 234, 212, 0.45);
+      transition: opacity 0.3s, border-color 0.3s;
+    }
+    .label b { color: var(--cyan); font-weight: 500; margin-right: 6px; }
+    .label.done { border-color: var(--amber); }
+    .label.done b { color: var(--amber); }
+    .label:hover { border-color: #fff; }
+
+    /* HUD */
+    .hud { position: fixed; z-index: 5; pointer-events: none; }
+    .hud > * { pointer-events: auto; }
+    #brand { top: 18px; left: 22px; font: 500 14px var(--mono); display: flex; align-items: center; gap: 8px; }
+    #brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    #topright { top: 14px; right: 18px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .chip-btn {
+      min-height: 38px; padding: 0.45rem 0.95rem; border-radius: 999px; font-size: 13px;
+      background: rgba(10, 13, 22, 0.75); border: 1px solid var(--line); backdrop-filter: blur(8px);
+      text-decoration: none; color: var(--text); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip-btn:hover, .chip-btn.on { border-color: var(--cyan); }
+    .chip-btn.on { color: var(--cyan); }
+    #progress { left: 50%; bottom: 22px; transform: translateX(-50%); text-align: center; font: 12px var(--mono); color: var(--muted); }
+    #progress .bar { width: 220px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); margin-top: 6px; overflow: hidden; }
+    #progress .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--amber)); transition: width 0.6s; }
+    #help { left: 22px; bottom: 20px; font: 12px/1.9 var(--mono); color: var(--muted); }
+    #help kbd { font: inherit; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+    #list { right: 18px; top: 70px; display: grid; gap: 4px; max-height: calc(100vh - 160px); overflow-y: auto; }
+    #list button {
+      text-align: left; font: 12px var(--mono); color: var(--soft);
+      padding: 6px 12px; border-radius: 8px; border: 1px solid transparent; background: rgba(10, 13, 22, 0.6);
+    }
+    #list button:hover { border-color: var(--line); color: var(--text); }
+    #list button .n { color: var(--cyan); margin-right: 6px; }
+    #list button.done .n { color: var(--amber); }
+    #list button.done::after { content: " ✓"; color: var(--amber); }
+
+    /* info panel */
+    #panel {
+      position: fixed; z-index: 6; left: 22px; top: 50%; width: min(400px, calc(100vw - 44px));
+      transform: translate(-30px, -50%); opacity: 0; pointer-events: none;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; backdrop-filter: blur(14px);
+      padding: 1.4rem 1.5rem 1.5rem; transition: opacity 0.35s, transform 0.35s;
+      max-height: calc(100vh - 140px); overflow-y: auto;
+    }
+    #panel.open { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+    #panel .tag { font: 12px var(--mono); color: var(--cyan); }
+    #panel h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; margin: 0.3rem 0 0.7rem; }
+    #panel p, #panel li { color: var(--soft); font-size: 14.5px; }
+    #panel ul { margin: 0.4rem 0 0 1.1rem; display: grid; gap: 0.35rem; }
+    #panel li::marker { color: var(--cyan); }
+    #panel .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.9rem; }
+    #panel .chips span { font: 11px var(--mono); padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); color: var(--soft); }
+    #panel .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+    #panel .close { position: absolute; top: 10px; right: 14px; background: none; border: 0; font-size: 22px; color: var(--muted); }
+    #panel .close:hover { color: var(--text); }
+    #panel.finale { border-color: var(--amber); }
+    #panel.finale .tag { color: var(--amber); }
+
+    /* boot screen */
+    #boot {
+      position: fixed; inset: 0; z-index: 20;
+      background: linear-gradient(90deg, rgba(4, 5, 10, 0.94) 0%, rgba(4, 5, 10, 0.82) 45%, rgba(4, 5, 10, 0.35) 100%);
+      display: flex; align-items: center; justify-content: center; padding: 2rem;
+      transition: opacity 0.8s;
+    }
+    #boot.gone { opacity: 0; pointer-events: none; }
+    .boot-inner { max-width: 620px; width: 100%; }
+    #bootlog { font: 13px/1.9 var(--mono); color: var(--muted); min-height: 150px; }
+    #bootlog .ok { color: var(--cyan); }
+    .boot-inner h1 {
+      font-size: clamp(2.4rem, 7vw, 4.4rem); line-height: 1; letter-spacing: -0.04em; margin: 1.2rem 0 0.6rem;
+      background: linear-gradient(100deg, #fff 35%, var(--cyan) 70%, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .boot-inner p.sub { color: var(--soft); font-size: 1.05rem; max-width: 52ch; }
+    .boot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1.6rem; align-items: center; }
+    #enter {
+      min-height: 46px; padding: 0.7rem 1.4rem; border-radius: 999px; border: 0;
+      background: var(--cyan); color: #04120f; font-weight: 600; font-size: 1rem;
+    }
+    #enter:disabled { opacity: 0.35; cursor: wait; }
+    .boot-actions a { font: 13px var(--mono); color: var(--muted); }
+    .boot-actions a:hover { color: var(--text); }
+    .boot-keys { margin-top: 1.4rem; font: 12px var(--mono); color: var(--muted); }
+    #err { color: #f87171; font: 13px var(--mono); margin-top: 1rem; display: none; }
+    #err a { color: #f87171; }
+
+    @media (max-width: 760px) {
+      #list, #help { display: none; }
+      #panel { left: 50%; top: auto; bottom: 70px; transform: translate(-50%, 20px); max-height: 52vh; }
+      #panel.open { transform: translate(-50%, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="labels"></div>
+
+  <!-- HUD -->
+  <div class="hud" id="brand"><i></i>ananya<span style="color:var(--muted)">.network</span></div>
+  <div class="hud" id="topright">
+    <button class="chip-btn" id="tour">▶ Guided tour</button>
+    <a class="chip-btn" href="../index.html">Classic portfolio ↗</a>
+  </div>
+  <nav class="hud" id="list" aria-label="Memory neurons"></nav>
+  <div class="hud" id="help">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows fly · <kbd>Space</kbd> up · <kbd>Shift</kbd> down<br />
+    click a glowing neuron to auto-fly there
+  </div>
+  <div class="hud" id="progress">neurons activated <b id="count">0</b> / <span id="total">9</span><div class="bar"><i id="bar"></i></div></div>
+
+  <aside id="panel" aria-live="polite">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <!-- boot screen -->
+  <div id="boot">
+    <div class="boot-inner">
+      <div id="bootlog"></div>
+      <h1>Inside the network.</h1>
+      <p class="sub">You're a signal travelling through my neural network. Each layer is a year of my journey, and each glowing neuron holds a memory. Activate all nine to complete the forward pass.</p>
+      <div class="boot-actions">
+        <button id="enter" disabled>Loading…</button>
+        <a href="../index.html">or skip to the classic portfolio →</a>
+      </div>
+      <p class="boot-keys">best with a keyboard · on a phone, use the guided tour</p>
+      <p id="err">The 3D engine couldn't load (it needs an internet connection and WebGL). <a href="../index.html">Open the classic portfolio instead.</a></p>
+    </div>
+  </div>
+
+  <script>
+    // boot log runs before the 3D engine loads, so the screen is never empty
+    {
+      const lines = [
+        ["loading neural weights", "ok"],
+        ["mapping 9 memories into 5 layers", "ok"],
+        ["growing synapses", "ok"],
+        ["calibrating curiosity", "100%"],
+      ];
+      const log = document.getElementById("bootlog");
+      lines.forEach(([t, s], i) => setTimeout(() => {
+        log.insertAdjacentHTML("beforeend", `<div>&gt; ${t} … <span class="ok">${s}</span></div>`);
+      }, 250 + i * 380));
+      window.__bootFail = setTimeout(() => {
+        if (!window.__worldReady) document.getElementById("err").style.display = "block";
+      }, 12000);
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+    import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const $ = (id) => document.getElementById(id);
+
+    /* ================= CONTENT: the nine memory neurons ================= */
+    const GH = "https://github.com/Ananya419";
+    const STATIONS = [
+      { id: "about", layer: 0, name: "Hello", tag: "input layer · 2023 →",
+        title: "Hi, I'm Ananya.",
+        body: `<p>B.Tech Computer Science (AI &amp; ML) at Kalinga University, Raipur, 2023–2027, with a <b>9.28/10 CGPA</b>.</p><p style="margin-top:.6rem">I work where data and models meet: cleaning real datasets, then building deep learning systems that make them useful. I'm also an award-winning anchor, so I like explaining ideas as much as building them.</p>`,
+        chips: ["Python", "SQL", "TensorFlow", "Pandas", "Gemini API"] },
+      { id: "power", layer: 1, name: "Power Monitoring", tag: "layer 1 · 2024 · competition winner",
+        title: "Automated Power Monitoring",
+        body: `<p>A real-time computer vision system that detects people in a room with <b>YOLO</b> and OpenCV, then switches appliances off when the room is empty.</p><p style="margin-top:.6rem">It won the <b>Intra-Institutional Start-up Competition</b> in 2024.</p>`,
+        chips: ["OpenCV", "YOLO", "Object detection"], link: GH },
+      { id: "deepfake", layer: 2, name: "DeepFake Detector", tag: "layer 2 · Jan – Feb 2025",
+        title: "DeepFake Detector",
+        body: `<p>A TensorFlow image classifier served through a Flask interface. It labels uploaded images <b>REAL</b> or <b>FAKE</b> to help flag manipulated media.</p>`,
+        chips: ["TensorFlow", "CNN", "Flask"], link: GH },
+      { id: "symptom", layer: 2, name: "SymptomIQ", tag: "layer 2 · Mar – Jun 2025",
+        title: "SymptomIQ",
+        body: `<p>A Flask web app that predicts likely health conditions from reported symptoms with a TensorFlow model, then uses the <b>Google Gemini API</b> to generate personalised recommendations.</p>`,
+        chips: ["TensorFlow", "Flask", "Gemini API"], link: GH },
+      { id: "neuro", layer: 2, name: "NeuroInsight AI", tag: "layer 2 · Aug – Nov 2025",
+        title: "NeuroInsight AI",
+        body: `<p>A <b>3D U-Net</b> that segments brain tumours in volumetric MRI scans. I owned the preprocessing, training and evaluation pipeline.</p><p style="margin-top:.6rem">Look around: you're flying inside a brain right now. That's where this world came from.</p>`,
+        chips: ["TensorFlow", "3D U-Net", "Medical imaging"], link: GH },
+      { id: "bluestock", layer: 3, name: "Bluestock Fintech", tag: "layer 3 · May – Jul 2026 · internship",
+        title: "Data Analyst Intern, Bluestock Fintech",
+        body: `<ul><li>Analysed financial and mutual fund datasets with Python, SQL and Pandas: cleaning, EDA and fund performance analysis.</li><li>Built parts of a <b>Financial Ratio Engine</b> and a <b>Screener &amp; Peer Comparison</b> module.</li><li>Turned analysis into Matplotlib and Seaborn visuals and stakeholder-ready reports.</li></ul>`,
+        chips: ["Python", "SQL", "Pandas", "EDA", "Seaborn"] },
+      { id: "gemini", layer: 3, name: "Gemini Ambassador", tag: "layer 3 · 2026 – 4 Nov 2026 · completed",
+        title: "Google Gemini Student Ambassador",
+        body: `<ul><li>Promoted AI literacy and responsible generative AI use among students at Kalinga University.</li><li>Ran practical Gemini demos and supported campus AI events, mentoring peers in AI-powered workflows.</li></ul>`,
+        chips: ["Gemini", "Community", "Public speaking"] },
+      { id: "awards", layer: 3, name: "Achievements", tag: "layer 3 · wins & certifications",
+        title: "Achievements",
+        body: `<ul><li><b>Top 400 of 23,000+</b>: PromptWars Virtual Challenge 1 (Google for Developers × Hack2Skill, 2026)</li><li><b>Top 5 Finalist</b>: HackGenX Hackathon (2025)</li><li><b>Winner</b>: Intra-Institutional Start-up Competition (2024)</li><li>Certified: 5-Day AI Agents Intensive (Google &amp; Kaggle, 2026), Python &amp; SQL (HackerRank, 2024), AI &amp; ML (Teach Nook, 2024)</li><li>Best Anchor at school and college events</li></ul>` },
+      { id: "contact", layer: 4, name: "Output", tag: "output layer",
+        title: "Output: let's work together.",
+        body: `<p>I'm looking for <b>Data Analyst, Machine Learning and Applied AI</b> roles and internships.</p><p style="margin-top:.6rem" class="mono">shahiananya381@gmail.com</p>`,
+        links: [["Email me", "mailto:shahiananya381@gmail.com"], ["LinkedIn", "https://www.linkedin.com/in/ananya-shahi-1a1390305/"], ["GitHub", GH], ["Resume", "../assets/Ananya_Shahi_Resume.pdf"]] },
+    ];
+    $("total").textContent = STATIONS.length;
+
+    /* ================= renderer, scene, camera ================= */
+    const canvas = $("scene");
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    } catch (e) {
+      $("err").style.display = "block";
+      $("enter").textContent = "3D not available";
+      throw e;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    const BG = 0x04050a;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(BG);
+    scene.fog = new THREE.FogExp2(BG, 0.0021);
+    const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.5, 4000);
+
+    const labelRenderer = new CSS2DRenderer({ element: $("labels") });
+    labelRenderer.setSize(innerWidth, innerHeight);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const BLOOM = 0.75;
+    const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), BLOOM, 0.45, 0.22);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+
+    // soft round dot for all point clouds
+    function dotTexture() {
+      const c = document.createElement("canvas"); c.width = c.height = 64;
+      const g = c.getContext("2d"), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.35, "rgba(255,255,255,0.6)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+    const DOT = dotTexture();
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    /* ================= the neural network ================= */
+    const LAYER_X = [-260, -130, 0, 130, 260];
+    const PER_LAYER = 64;
+    const layers = LAYER_X.map(() => []); // positions of every neuron, per layer
+
+    // station positions inside their layer
+    STATIONS.forEach((s) => {
+      const same = STATIONS.filter((o) => o.layer === s.layer);
+      const k = same.indexOf(s), n = same.length;
+      const ang = (k / n) * Math.PI * 2 + s.layer;
+      const r = n === 1 ? 0 : 38;
+      s.pos = new THREE.Vector3(LAYER_X[s.layer] + rand(-4, 4), Math.sin(ang) * r * 0.8, Math.cos(ang) * r);
+      layers[s.layer].push(s.pos);
+    });
+    // ordinary neurons
+    const neuronPos = [];
+    LAYER_X.forEach((x, l) => {
+      for (let i = 0; i < PER_LAYER; i++) {
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 85;
+        const p = new THREE.Vector3(x + rand(-8, 8), Math.sin(a) * r * 0.75, Math.cos(a) * r);
+        if (STATIONS.some((s) => s.pos.distanceTo(p) < 14)) { i--; continue; }
+        layers[l].push(p); neuronPos.push(p);
+      }
+    });
+
+    const neuronMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1.15, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), neuronPos.length);
+    const m4 = new THREE.Matrix4(), col = new THREE.Color();
+    const neuronBase = [];
+    neuronPos.forEach((p, i) => {
+      const s = rand(0.6, 1.5);
+      m4.makeScale(s, s, s).setPosition(p);
+      neuronMesh.setMatrixAt(i, m4);
+      const c = Math.random() < 0.65 ? new THREE.Color(0x5eead4) : new THREE.Color(0xa78bfa);
+      c.multiplyScalar(rand(0.35, 0.8));
+      neuronBase.push(c.clone());
+      neuronMesh.setColorAt(i, c);
+    });
+    scene.add(neuronMesh);
+
+    // synapses between consecutive layers
+    const conns = [];
+    for (let l = 0; l < layers.length - 1; l++) {
+      for (const a of layers[l]) {
+        const next = layers[l + 1];
+        for (let k = 0; k < 4; k++) conns.push([a, next[(Math.random() * next.length) | 0]]);
+      }
+    }
+    // make sure the story path is wired: every station links to every station in the next layer
+    STATIONS.forEach((a) => STATIONS.filter((b) => b.layer === a.layer + 1).forEach((b) => conns.push([a.pos, b.pos])));
+    const linePos = new Float32Array(conns.length * 6);
+    conns.forEach(([a, b], i) => { linePos.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6); });
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false });
+    scene.add(new THREE.LineSegments(lineGeo, lineMat));
+
+    // signals travelling along synapses
+    const PULSES = reduce ? 120 : 420;
+    const pulseGeo = new THREE.BufferGeometry();
+    const pulseArr = new Float32Array(PULSES * 3);
+    pulseGeo.setAttribute("position", new THREE.BufferAttribute(pulseArr, 3));
+    const pulses = Array.from({ length: PULSES }, () => ({ c: (Math.random() * conns.length) | 0, t: Math.random(), v: rand(0.25, 0.7) }));
+    const pulseMat = new THREE.PointsMaterial({ size: 3.2, map: DOT, color: 0xdffcf6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    scene.add(new THREE.Points(pulseGeo, pulseMat));
+
+    /* ================= the brain shell ================= */
+    const brainGeo = new THREE.IcosahedronGeometry(1, 28);
+    const bp = brainGeo.attributes.position, brainPts = [];
+    const seen = new Set();
+    for (let i = 0; i < bp.count; i++) {
+      const v = new THREE.Vector3().fromBufferAttribute(bp, i).normalize();
+      const key = v.toArray().map((n) => n.toFixed(3)).join();
+      if (seen.has(key)) continue; seen.add(key);
+      let d = 1 + 0.045 * Math.sin(9 * v.x + 2) * Math.sin(11 * v.y) * Math.sin(10 * v.z + 1) + 0.025 * Math.sin(23 * v.x + 13 * v.z);
+      d *= 1 - 0.16 * Math.exp(-(v.z * v.z) / 0.004) * (v.y > -0.2 ? 1 : 0); // the fissure between hemispheres
+      if (v.y < -0.55) d *= 0.86; // flatter base
+      brainPts.push(v.x * d * 360, v.y * d * 210 + 15, v.z * d * 250);
+    }
+    const brainGeoPts = new THREE.BufferGeometry();
+    brainGeoPts.setAttribute("position", new THREE.Float32BufferAttribute(brainPts, 3));
+    const brainMat = new THREE.PointsMaterial({ size: 2.1, map: DOT, color: 0x7c6cf0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+    const brain = new THREE.Points(brainGeoPts, brainMat);
+    scene.add(brain);
+
+    // distant stars
+    const starArr = [];
+    for (let i = 0; i < 2500; i++) {
+      const v = new THREE.Vector3().randomDirection().multiplyScalar(rand(1100, 1900));
+      starArr.push(v.x, v.y, v.z);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starArr, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 3, map: DOT, color: 0x8b90a3, transparent: true, depthWrite: false, fog: false })));
+
+    /* ================= memory neurons (stations) ================= */
+    const pickables = [];
+    STATIONS.forEach((s, i) => {
+      const g = new THREE.Group();
+      g.position.copy(s.pos);
+      s.core = new THREE.Mesh(new THREE.IcosahedronGeometry(4.2, 2), new THREE.MeshBasicMaterial({ color: 0x5eead4 }));
+      s.shell = new THREE.Mesh(new THREE.IcosahedronGeometry(9, 1), new THREE.MeshBasicMaterial({ color: 0xa78bfa, wireframe: true, transparent: true, opacity: 0.55 }));
+      s.ring = new THREE.Mesh(new THREE.TorusGeometry(13, 0.25, 8, 80), new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.5 }));
+      s.ring.rotation.y = Math.PI / 2;
+      g.add(s.core, s.shell, s.ring);
+      s.core.userData.station = s; s.shell.userData.station = s;
+      pickables.push(s.core, s.shell);
+
+      const el = document.createElement("div");
+      el.className = "label";
+      el.innerHTML = `<b>${String(i + 1).padStart(2, "0")}</b>${s.name}`;
+      el.addEventListener("click", () => flyTo(s));
+      s.labelEl = el;
+      const label = new CSS2DObject(el);
+      label.position.set(0, 10, 0);
+      g.add(label);
+      s.group = g;
+      scene.add(g);
+    });
+
+    // side list
+    $("list").innerHTML = STATIONS.map((s, i) => `<button data-i="${i}"><span class="n">${String(i + 1).padStart(2, "0")}</span>${s.name}</button>`).join("");
+    $("list").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) flyTo(STATIONS[b.dataset.i]); });
+
+    /* ================= the player signal ================= */
+    const player = new THREE.Group();
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(2, 32, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const aura = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 12), new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.25, depthWrite: false }));
+    player.add(orb, aura);
+    scene.add(player);
+
+    const TRAIL = 70;
+    const trailArr = new Float32Array(TRAIL * 3);
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute("position", new THREE.BufferAttribute(trailArr, 3));
+    const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(trail);
+
+    const ship = { pos: new THREE.Vector3(-310, 0, 0), vel: new THREE.Vector3(), yaw: 0 };
+    for (let i = 0; i < TRAIL; i++) trailArr.set([ship.pos.x, ship.pos.y, ship.pos.z], i * 3);
+    const forward = () => new THREE.Vector3(Math.cos(ship.yaw), 0, -Math.sin(ship.yaw));
+
+    /* ================= input ================= */
+    const keys = new Set();
+    let started = false;
+    addEventListener("keydown", (e) => {
+      if (!started) return;
+      const k = e.key.toLowerCase();
+      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift", "q", "e"].includes(k)) {
+        keys.add(k); e.preventDefault();
+        autopilot = null; stopTour();
+      }
+      if (k === "escape") closePanel();
+    });
+    addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+    addEventListener("blur", () => keys.clear());
+
+    const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+    canvas.addEventListener("click", (e) => {
+      mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      ray.setFromCamera(mouse, camera);
+      const hit = ray.intersectObjects(pickables)[0];
+      if (hit) flyTo(hit.object.userData.station);
+    });
+
+    /* ================= autopilot + tour ================= */
+    let autopilot = null, tourIdx = -1, tourTimer = null;
+    function flyTo(s) { autopilot = s; }
+    function stopTour() {
+      if (tourIdx < 0) return;
+      tourIdx = -1; clearTimeout(tourTimer);
+      $("tour").classList.remove("on"); $("tour").textContent = "▶ Guided tour";
+    }
+    function nextTourStop() {
+      if (tourIdx < 0) return;
+      tourIdx++;
+      if (tourIdx >= STATIONS.length) { stopTour(); return; }
+      flyTo(STATIONS[tourIdx]);
+    }
+    $("tour").addEventListener("click", () => {
+      if (tourIdx >= 0) { stopTour(); return; }
+      tourIdx = -1; $("tour").classList.add("on"); $("tour").textContent = "❚❚ Stop tour";
+      tourIdx = 0; flyTo(STATIONS[0]);
+    });
+
+    /* ================= panel + progress ================= */
+    const visited = new Set();
+    let openId = null, finaleShown = false;
+    function openPanel(s) {
+      if (openId === s.id) return;
+      openId = s.id;
+      const chips = s.chips ? `<div class="chips">${s.chips.map((c) => `<span>${c}</span>`).join("")}</div>` : "";
+      const links = s.links ? s.links.map(([t, h]) => `<a class="chip-btn" href="${h}" target="_blank" rel="noopener">${t}</a>`).join("")
+        : s.link ? `<a class="chip-btn" href="${s.link}" target="_blank" rel="noopener">View code ↗</a>` : "";
+      $("panel-body").innerHTML = `<p class="tag">${s.tag}</p><h2>${s.title}</h2>${s.body}${chips}${links ? `<div class="links">${links}</div>` : ""}`;
+      $("panel").classList.remove("finale");
+      $("panel").classList.add("open");
+      activate(s);
+    }
+    function closePanel() { $("panel").classList.remove("open"); openId = null; }
+    $("close").addEventListener("click", closePanel);
+
+    function activate(s) {
+      if (visited.has(s.id)) return;
+      visited.add(s.id);
+      s.core.material.color.set(0xfbbf77);
+      s.ring.material.color.set(0xfbbf77);
+      s.labelEl.classList.add("done");
+      document.querySelector(`#list button[data-i="${STATIONS.indexOf(s)}"]`).classList.add("done");
+      $("count").textContent = visited.size;
+      $("bar").style.width = (visited.size / STATIONS.length) * 100 + "%";
+      if (visited.size === STATIONS.length) setTimeout(finale, 2600);
+    }
+
+    let lit = 0; // 0..1, how lit-up the whole brain is (finale)
+    function finale() {
+      if (finaleShown) return;
+      finaleShown = true;
+      openId = "finale";
+      $("panel-body").innerHTML = `<p class="tag">forward pass complete · 9 / 9</p><h2>The whole network is awake.</h2><p>You've seen every memory: the projects, the internship, the wins. The model's prediction is in.</p><p style="margin-top:.6rem"><b>Output: Ananya Shahi, ready for your team.</b></p><div class="links"><a class="chip-btn" href="mailto:shahiananya381@gmail.com">shahiananya381@gmail.com</a><a class="chip-btn" href="../index.html">Classic portfolio</a></div>`;
+      $("panel").classList.add("open", "finale");
+    }
+
+    /* ================= loop ================= */
+    const clock = new THREE.Clock();
+    const camLook = new THREE.Vector3(-300, 0, 0);
+    const tmp = new THREE.Vector3();
+    camera.position.set(-420, 40, 60);
+    camera.lookAt(0, 0, 0);
+    let introT = 0;
+
+    function update(dt, t) {
+      // --- steering ---
+      if (autopilot) {
+        const target = autopilot.pos;
+        const to = tmp.copy(target).sub(ship.pos);
+        const dist = to.length();
+        const desiredYaw = Math.atan2(-to.z, to.x);
+        let dy = desiredYaw - ship.yaw;
+        dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        ship.yaw += dy * Math.min(1, dt * 3.5);
+        const speed = Math.min(110, Math.max(0, dist - 16) * 1.6);
+        ship.vel.lerp(to.normalize().multiplyScalar(speed), Math.min(1, dt * 3));
+        if (dist < 19 && ship.vel.length() < 8) {
+          const s = autopilot; autopilot = null;
+          openPanel(s);
+          if (tourIdx >= 0) { clearTimeout(tourTimer); tourTimer = setTimeout(nextTourStop, 7000); }
+        }
+      } else {
+        const turn = (keys.has("a") || keys.has("arrowleft") ? 1 : 0) - (keys.has("d") || keys.has("arrowright") ? 1 : 0);
+        const thrust = (keys.has("w") || keys.has("arrowup") ? 1 : 0) - (keys.has("s") || keys.has("arrowdown") ? 0.7 : 0);
+        const lift = (keys.has(" ") || keys.has("e") ? 1 : 0) - (keys.has("shift") || keys.has("q") ? 1 : 0);
+        ship.yaw += turn * dt * 1.9;
+        ship.vel.addScaledVector(forward(), thrust * 140 * dt);
+        ship.vel.y += lift * 90 * dt;
+        ship.vel.multiplyScalar(Math.exp(-1.6 * dt));
+      }
+      ship.pos.addScaledVector(ship.vel, dt);
+      // stay inside the brain
+      const lim = tmp.set(ship.pos.x / 330, (ship.pos.y - 15) / 185, ship.pos.z / 225);
+      if (lim.length() > 1) { ship.pos.multiplyScalar(0.995); ship.vel.multiplyScalar(0.9); }
+
+      player.position.copy(ship.pos);
+      const sp = ship.vel.length();
+      aura.scale.setScalar(1 + Math.sin(t * 4) * 0.12 + sp * 0.004);
+
+      // trail
+      trailArr.copyWithin(3, 0, (TRAIL - 1) * 3);
+      trailArr.set([ship.pos.x, ship.pos.y, ship.pos.z], 0);
+      trailGeo.attributes.position.needsUpdate = true;
+
+      // proximity: fly close to a memory neuron to open it
+      if (!autopilot) {
+        for (const s of STATIONS) {
+          const d = s.pos.distanceTo(ship.pos);
+          if (d < 20) { openPanel(s); break; }
+          if (openId === s.id && d > 70) closePanel();
+        }
+      }
+
+      // --- camera: chase from behind, widen FOV with speed ---
+      const intro = Math.min(1, introT / 2.2);
+      const behind = forward().multiplyScalar(-30 - sp * 0.08);
+      const want = tmp.copy(ship.pos).add(behind).add(new THREE.Vector3(0, 10, 0));
+      camera.position.lerp(want, 1 - Math.exp(-(intro < 1 ? 1.5 : 4) * dt));
+      camLook.lerp(ship.pos.clone().addScaledVector(forward(), 25), 1 - Math.exp(-5 * dt));
+      camera.lookAt(camLook);
+      camera.fov = 62 + Math.min(18, sp * 0.13);
+      camera.updateProjectionMatrix();
+    }
+
+    function animateWorld(dt, t) {
+      // pulses flow forward through the network
+      const boost = 1 + lit * 2.5;
+      pulses.forEach((p, i) => {
+        p.t += p.v * dt * boost;
+        if (p.t > 1) { p.t = 0; p.c = (Math.random() * conns.length) | 0; }
+        const [a, b] = conns[p.c];
+        pulseArr[i * 3] = a.x + (b.x - a.x) * p.t;
+        pulseArr[i * 3 + 1] = a.y + (b.y - a.y) * p.t;
+        pulseArr[i * 3 + 2] = a.z + (b.z - a.z) * p.t;
+      });
+      pulseGeo.attributes.position.needsUpdate = true;
+
+      // stations spin; unvisited ones breathe to invite you in
+      STATIONS.forEach((s, i) => {
+        s.shell.rotation.x += dt * 0.4; s.shell.rotation.y += dt * 0.55;
+        s.ring.rotation.x = Math.sin(t * 0.6 + i) * 0.6;
+        const pulse = visited.has(s.id) ? 1.15 : 1 + Math.sin(t * 2.4 + i) * 0.14;
+        s.core.scale.setScalar(pulse);
+        const d = camera.position.distanceTo(s.pos);
+        s.labelEl.style.opacity = d > 420 ? 0 : d > 260 ? 0.45 : 1;
+      });
+
+      if (!reduce) brain.rotation.y = Math.sin(t * 0.05) * 0.04;
+
+      // finale: the whole brain lights up
+      if (finaleShown && lit < 1) {
+        lit = Math.min(1, lit + dt * 0.35);
+        brainMat.color.lerpColors(new THREE.Color(0x7c6cf0), new THREE.Color(0xfbbf77), lit);
+        brainMat.opacity = 0.55 + lit * 0.3;
+        lineMat.opacity = 0.09 + lit * 0.12;
+        neuronBase.forEach((c, i) => { col.copy(c).lerp(new THREE.Color(0xffffff), lit * 0.6); neuronMesh.setColorAt(i, col); });
+        neuronMesh.instanceColor.needsUpdate = true;
+        bloom.strength = BLOOM + lit * 0.35;
+      }
+    }
+
+    function frame() {
+      const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+      if (started) { introT += dt; update(dt, t); }
+      else { // slow orbit behind the boot screen
+        camera.position.set(Math.cos(t * 0.08) * 470, 60, Math.sin(t * 0.08) * 470);
+        camera.lookAt(0, 0, 0);
+      }
+      animateWorld(dt, t);
+      composer.render();
+      labelRenderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+      labelRenderer.setSize(innerWidth, innerHeight);
+    });
+
+    /* ================= start ================= */
+    window.__worldReady = true;
+    clearTimeout(window.__bootFail);
+    $("enter").disabled = false;
+    $("enter").textContent = "Enter the network →";
+    $("enter").addEventListener("click", () => {
+      started = true;
+      $("boot").classList.add("gone");
+      camera.position.set(-420, 60, 80);
+    });
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* Shared base for the demo pages: same palette as the main portfolio */
+:root {
+  --bg: #07080d;
+  --panel: #0d1018;
+  --panel-2: #121624;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #e6e8ef;
+  --soft: #c9ccd8;
+  --muted: #8b90a3;
+  --cyan: #5eead4;
+  --violet: #a78bfa;
+  --amber: #fbbf77;
+  --red: #f87171;
+  --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cyan); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+
+.topbar {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.topbar a { color: var(--muted); text-decoration: none; font-family: var(--mono); font-size: 0.85rem; }
+.topbar a:hover { color: var(--text); }
+.topbar .spacer { flex: 1; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 2.5rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+.kicker { font-family: var(--mono); color: var(--cyan); font-size: 0.82rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.05; letter-spacing: -0.03em; margin: 0.4rem 0 0.8rem; }
+.lead { color: var(--soft); max-width: 64ch; font-size: 1.05rem; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 40px; padding: 0.5rem 1rem; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: transparent;
+  font-size: 0.9rem; transition: border-color 0.2s, background 0.2s;
+}
+.btn:hover { border-color: var(--cyan); }
+.btn.primary { background: var(--cyan); border-color: var(--cyan); color: #04120f; font-weight: 600; }
+.btn.on { background: rgba(94, 234, 212, 0.12); border-color: var(--cyan); color: var(--cyan); }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.panel { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
