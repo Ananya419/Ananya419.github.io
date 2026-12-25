@@ -87,7 +87,7 @@
     return `${docTools}<div class="os-doc">
       <h1>Ananya Shahi</h1>
       <p class="meta">Data Analyst · Machine Learning · Applied AI · Raipur, India</p>
-      <p>I'm a final-year B.Tech Computer Science (AI &amp; ML) student at Kalinga University, Raipur, with a CGPA of 9.28/10.</p>
+      <p>I'm a final-year B.Tech Computer Science (AI &amp; ML) student at Kalinga University, Raipur, with a CGPA of 9.01/10.</p>
       <p>I like work where data and models meet: cleaning and analysing real datasets, then building deep learning systems on top of them. This year I completed a Data Analyst internship at Bluestock Fintech, working with mutual fund data in Python, SQL and Pandas.</p>
       <p>My projects include 3D medical image segmentation, computer vision and NLP. I was also a Google Gemini Student Ambassador at my university, and I've won Best Anchor at school and college events.</p>
       <h2>Skills</h2>
@@ -128,7 +128,7 @@
       <li>Supported student AI initiatives and campus events, and mentored peers.</li></ul>
       <hr />
       <h2>Education</h2>
-      <p><b>B.Tech, Computer Science (AI and ML)</b>, Kalinga University, Raipur · 2023 – 2027 · CGPA 9.28/10</p>
+      <p><b>B.Tech, Computer Science (AI and ML)</b>, Kalinga University, Raipur · 2023 – 2027 · CGPA 9.01/10</p>
       <p>Class XII (Science), Radhika Senior Secondary School, Gorakhpur (CBSE), 2023<br />Class X, Oxford Public School, Gorakhpur (CBSE), 2021</p>
     </div>`;
   }
@@ -169,7 +169,7 @@
       const print = (html) => { out.insertAdjacentHTML("beforeend", `<div class="ln">${html}</div>`); term.scrollTop = term.scrollHeight; };
       const CMDS = {
         help: () => `commands:\n  whoami       short bio\n  projects     list projects\n  skills       technical skills\n  open &lt;app&gt;   about, projects, journey, resume, awards, sql, neural, contact\n  contact      contact details\n  clear        clear the screen\n  exit         leave the computer`,
-        whoami: () => `Ananya Shahi\nB.Tech CSE (AI & ML), Kalinga University · CGPA 9.28\nData Analyst · Machine Learning · Applied AI`,
+        whoami: () => `Ananya Shahi\nB.Tech CSE (AI & ML), Kalinga University · CGPA 9.01\nData Analyst · Machine Learning · Applied AI`,
         ls: () => `<span class="b">Projects/</span>  About me.txt  Experience.docx  Resume.pdf  Achievements.txt`,
         projects: () => PROJECTS.map((p) => `<span class="y">${p.name.padEnd(28)}</span>${p.stack}`).join("\n"),
         skills: () => [["languages", "Python, SQL, Java, C, MySQL"], ["data", "Pandas, NumPy, Matplotlib, Seaborn"], ["ml", "Scikit-Learn, TensorFlow, Keras, CNNs, 3D U-Net"], ["cv / nlp", "OpenCV, YOLO, NLTK, TF-IDF"], ["genai", "Gemini API, prompt engineering, Flask"]]

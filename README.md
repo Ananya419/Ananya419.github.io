@@ -16,7 +16,6 @@ Double-click `index.html` (needs an internet connection for Three.js), or use th
 | `assets/Ananya_Shahi_Resume.pdf` | Resume linked from the hero button |
 
 ## Things to update
-- **Resume PDF:** replace `assets/Ananya_Shahi_Resume.pdf` with the version that shows the Gemini Ambassador role as completed (4 Nov 2026).
 - **Dashboard data:** the fund figures in `js/main.js` are sample data, and the page labels them that way. Keep that label if you change them.
 
 ## Share a recruiter-friendly link

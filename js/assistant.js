@@ -9,7 +9,7 @@ const KNOWLEDGE = [
     id: "intro",
     keys: ["who", "introduce", "yourself", "herself", "summary", "overview", "ananya"],
     answer:
-      "Ananya Shahi is a B.Tech Computer Science (AI & ML) student at Kalinga University, Raipur (2023–2027) with a 9.28/10 CGPA. She works across data analytics, machine learning and generative AI. She completed a Data Analyst internship at Bluestock Fintech and has built deep learning projects in 3D medical imaging, computer vision and NLP.",
+      "Ananya Shahi is a B.Tech Computer Science (AI & ML) student at Kalinga University, Raipur (2023–2027) with a 9.01/10 CGPA. She works across data analytics, machine learning and generative AI. She completed a Data Analyst internship at Bluestock Fintech and has built deep learning projects in 3D medical imaging, computer vision and NLP.",
   },
   {
     id: "bluestock",
@@ -69,7 +69,7 @@ const KNOWLEDGE = [
     id: "education",
     keys: ["education", "college", "university", "degree", "cgpa", "gpa", "school", "study", "studying", "graduate", "graduation"],
     answer:
-      "B.Tech in Computer Science (AI & ML) at Kalinga University, Raipur, 2023–2027, CGPA 9.28/10. Class XII (Science) at Radhika Senior Secondary School, Gorakhpur (CBSE, 2023), and Class X at Oxford Public School, Gorakhpur (CBSE, 2021).",
+      "B.Tech in Computer Science (AI & ML) at Kalinga University, Raipur, 2023–2027, CGPA 9.01/10. Class XII (Science) at Radhika Senior Secondary School, Gorakhpur (CBSE, 2023), and Class X at Oxford Public School, Gorakhpur (CBSE, 2021).",
   },
   {
     id: "achievements",
